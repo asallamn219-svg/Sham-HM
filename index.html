@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الحفظ المتين</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{background:#0a2f1a;font-family:'Segoe UI',Tahoma;padding:1rem;color:#fef3da;transition:0.3s;}
+        body.light{background:#e0f2e9;color:#1e3a2a;}
+        .container{max-width:1300px;margin:auto;background:rgba(20,35,25,0.85);border-radius:48px;padding:1.2rem;}
+        body.light .container{background:#fef9e6;}
+        h1{text-align:center;background:linear-gradient(135deg,#ffefbf,#e9bc6d);background-clip:text;color:transparent;}
+        .quote{text-align:center;font-style:italic;margin-bottom:1rem;}
+        .action-bar{display:flex;gap:0.8rem;margin-bottom:1rem;flex-wrap:wrap;}
+        .action-btn{background:#6f8f72;border:none;padding:0.4rem 1rem;border-radius:40px;cursor:pointer;}
+        .daily-control{background:#1e3a2a;border-radius:40px;padding:0.5rem;display:flex;justify-content:center;gap:1rem;margin-bottom:1rem;flex-wrap:wrap;}
+        #dailyAyahs{background:#fef3db;border:none;padding:0.3rem;border-radius:40px;width:80px;text-align:center;}
+        .stats-section{background:#1e3a2a;border-radius:32px;padding:0.8rem;margin:1rem 0;}
+        .progress-bar-container{background:#0a2a1a;border-radius:30px;height:28px;overflow:hidden;margin-bottom:0.8rem;}
+        .progress-fill{background:#e9bc6d;width:0%;height:100%;display:flex;align-items:center;justify-content:flex-end;padding-right:10px;font-weight:bold;}
+        .stats-grid{display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;}
+        .stat-card{background:#0f2c1c;border-radius:28px;padding:0.4rem;text-align:center;flex:1;min-width:85px;}
+        .stat-number{font-size:1.2rem;font-weight:bold;color:#ffdf9e;}
+        .top-panel{background:#1e3a2a;border-radius:40px;padding:0.6rem;display:flex;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;}
+        button{background:#dbaa4a;border:none;padding:0.3rem 1rem;border-radius:30px;cursor:pointer;}
+        .calendar-container{background:#0f2c1c;border-radius:32px;padding:0.8rem;margin-bottom:1rem;}
+        .calendar-header{display:flex;justify-content:space-between;margin-bottom:0.8rem;}
+        .calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0.3rem;text-align:center;}
+        .cal-day{background:#2a4d38;border-radius:20px;padding:0.2rem;cursor:pointer;}
+        .cal-day.completed{background:#e9bc6d;color:#1e3a2a;}
+        .cal-day.today{border:2px solid #ffefbf;background:#5f7a4a;}
+        .icons-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:0.6rem;max-height:35vh;overflow-y:auto;margin:1rem 0;}
+        .day-card{background:#2a4d38;border-radius:24px;text-align:center;padding:0.4rem;cursor:pointer;}
+        .day-card.current{background:#5f7a4a;border:2px solid #ffdf9e;}
+        .day-card.completed{background:#e9bc6d;color:#1e3a2a;}
+        .modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:1000;justify-content:center;align-items:center;}
+        .modal-content{background:#1f3b2b;max-width:700px;width:90%;max-height:85vh;overflow-y:auto;border-radius:48px;padding:1rem;}
+        .section-item{background:#2e4d3a;margin-bottom:0.8rem;border-radius:28px;padding:0.6rem;}
+        .section-header{display:flex;justify-content:space-between;flex-wrap:wrap;}
+        .btn-complete,.btn-undo{background:#6f8f72;border:none;padding:0.2rem 0.8rem;border-radius:30px;cursor:pointer;}
+        .btn-complete.completed{background:#e9bc6d;}
+        .btn-undo{background:#aa6f3c;}
+        footer{text-align:center;font-size:0.7rem;margin-top:1rem;}
+        @media(max-width:700px){.section-header{flex-direction:column;}}
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="action-bar">
+        <button id="exportBtn" class="action-btn">📤 تصدير</button>
+        <button id="importBtn" class="action-btn">📥 استيراد</button>
+        <button id="quizBtn" class="action-btn">🎯 اختبار</button>
+        <button id="darkToggle" class="action-btn">🌙 ليلي</button>
+    </div>
+    <h1>📖 الحفظ المتين</h1>
+    <div class="quote">"قليل يدرك خير من كثير يترك"</div>
+    <div class="daily-control">
+        <label>📖 عدد الآيات يومياً:</label>
+        <input type="number" id="dailyAyahs" min="1" max="50" value="3">
+        <span>⚠️ تغيير العدد يعيد ضبط الخطة</span>
+    </div>
+    <div class="stats-section">
+        <div class="progress-bar-container"><div class="progress-fill" id="progressFill">0%</div></div>
+        <div class="stats-grid" id="statsGrid"></div>
+    </div>
+    <div class="top-panel">
+        <div><button id="prevDay">◀ السابق</button> <button id="nextDay">التالي ▶</button> <button id="todayBtn">اليوم الحالي</button></div>
+        <div id="currentDayLabel">اليوم 1</div>
+    </div>
+    <div class="calendar-container">
+        <div class="calendar-header"><button id="prevMonth">◀</button><span id="monthYear"></span><button id="nextMonth">▶</button></div>
+        <div id="calendarGrid" class="calendar-grid"></div>
+        <p style="font-size:0.7rem; text-align:center;">📌 اضغط على يوم في التقويم ليبدأ خطتك منه</p>
+    </div>
+    <div id="iconsGrid" class="icons-grid"></div>
+    <footer>🔹 اضغط على أيقونة اليوم الحالي للأقسام الثلاثة (تم وتراجع).</footer>
+</div>
+<div id="dayModal" class="modal"><div class="modal-content"><div style="display:flex; justify-content:space-between;"><span id="modalTitle"></span><span style="cursor:pointer;" class="closeModal">✖</span></div><div id="modalBody"></div><button id="finishDayBtn" style="width:100%; margin-top:1rem;">✅ إنهاء اليوم</button></div></div>
+
+<script>
+    const TOTAL_AYAHS = 6236;
+    let DAILY = 3, TOTAL_DAYS = Math.ceil(TOTAL_AYAHS/DAILY);
+    let progress = {}, currentDay = 1, startDate = new Date(); startDate.setHours(0,0,0,0);
+    const surahNames = ["الفاتحة","البقرة","آل عمران","النساء","المائدة","الأنعام","الأعراف","الأنفال","التوبة","يونس","هود","يوسف","الرعد","إبراهيم","الحجر","النحل","الإسراء","الكهف","مريم","طه","الأنبياء","الحج","المؤمنون","النور","الفرقان","الشعراء","النمل","القصص","العنكبوت","الروم","لقمان","السجدة","الأحزاب","سبأ","فاطر","يس","الصافات","ص","الزمر","غافر","فصلت","الشورى","الزخرف","الدخان","الجاثية","الأحقاف","محمد","الفتح","الحجرات","ق","الذاريات","الطور","النجم","القمر","الرحمن","الواقعة","الحديد","المجادلة","الحشر","الممتحنة","الصف","الجمعة","المنافقون","التغابن","الطلاق","التحريم","الملك","القلم","الحاقة","المعارج","نوح","الجن","المزمل","المدثر","القيامة","الإنسان","المرسلات","النبأ","النازعات","عبس","التكوير","الانفطار","المطففين","الانشقاق","البروج","الطارق","الأعلى","الغاشية","الفجر","البلد","الشمس","الليل","الضحى","الشرح","التين","العلق","القدر","البينة","الزلزلة","العاديات","القارعة","التكاثر","العصر","الهمزة","الفيل","قريش","الماعون","الكوثر","الكافرون","النصر","المسد","الإخلاص","الفلق","الناس"];
+    const surahAyahCount = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6];
+    let surahStart = [1]; for(let i=0;i<surahAyahCount.length-1;i++) surahStart.push(surahStart[i]+surahAyahCount[i]);
+    function getSurahAyah(g){for(let i=surahAyahCount.length-1;i>=0;i--)if(g>=surahStart[i])return{surah:i+1,ayah:g-surahStart[i]+1};return{surah:1,ayah:1};}
+    function formatRange(a,b){if(a>b)return"لا شيء";let s1=getSurahAyah(a),s2=getSurahAyah(b);if(s1.surah===s2.surah)return`${surahNames[s1.surah-1]} (${s1.ayah}-${s2.ayah})`;return`${surahNames[s1.surah-1]} ${s1.ayah} → ${surahNames[s2.surah-1]} ${s2.ayah}`;}
+    async function fetchAyah(g){try{let r=await fetch(`https://api.alquran.cloud/v1/ayah/${g}/editions/quran-uthmani`);let d=await r.json();return d.code===200?d.data[0].text:"[خطأ]";}catch(e){return"[تعذر]";}}
+    function getMemorized(d){return Math.min(d*DAILY,TOTAL_AYAHS);}
+    function getPast(d){let m=getMemorized(d),c=Math.floor(m/3);return c?Array.from({length:c},(_,i)=>i+1):[];}
+    function getConfirm(d){let m=getMemorized(d);if(m<=DAILY)return[];let before=m-DAILY,third=Math.floor(before/3);if(!third)return[];let res=[];for(let i=before-third+1;i<=before;i++)res.push(i);return res;}
+    function getCurrent(d){let m=getMemorized(d);if(!m)return[];let start=Math.max(1,m-DAILY+1),res=[];for(let i=start;i<=m;i++)res.push(i);return res;}
+    function isCompleted(d){return progress[d]?.past&&progress[d]?.confirm&&progress[d]?.current;}
+    function countCompleted(){let c=0;for(let i=1;i<=TOTAL_DAYS;i++)if(isCompleted(i))c++;return c;}
+    function fullReset(keepDate=true){TOTAL_DAYS=Math.ceil(TOTAL_AYAHS/DAILY);progress={};for(let i=1;i<=TOTAL_DAYS;i++)progress[i]={past:false,confirm:false,current:false};currentDay=1;if(!keepDate){startDate=new Date();startDate.setHours(0,0,0,0);}saveAll();renderAll();}
+    function setNewStartDate(d){d.setHours(0,0,0,0);startDate=d;fullReset(true);alert(`✅ تم تعيين ${d.toLocaleDateString('ar-EG')} كأول يوم.`);}
+    function saveAll(){localStorage.setItem("hifz_daily",DAILY);localStorage.setItem("hifz_progress",JSON.stringify(progress));localStorage.setItem("hifz_current",currentDay);localStorage.setItem("hifz_start",startDate.toISOString());}
+    function loadAll(){let d=localStorage.getItem("hifz_daily");if(d)DAILY=parseInt(d);let p=localStorage.getItem("hifz_progress");if(p)progress=JSON.parse(p);let c=localStorage.getItem("hifz_current");if(c)currentDay=parseInt(c);let s=localStorage.getItem("hifz_start");if(s)startDate=new Date(s);TOTAL_DAYS=Math.ceil(TOTAL_AYAHS/DAILY);for(let i=1;i<=TOTAL_DAYS;i++)if(!progress[i])progress[i]={past:false,confirm:false,current:false};document.getElementById("dailyAyahs").value=DAILY;renderAll();}
+    function formatYears(d){let y=Math.floor(d/365.25),m=Math.floor((d%365.25)/30.44);if(y>0)return`${y} سنة ${m} شهر`;if(m>0)return`${m} شهر`;return`${d} يوم`;}
+    function updateStats(){let c=countCompleted(),remDays=TOTAL_DAYS-c,memAyahs=c*DAILY,remAyahs=TOTAL_AYAHS-memAyahs,pts=c*10,consec=0;for(let i=currentDay-1;i>=1;i--)if(isCompleted(i))consec++;else break;if(consec>=7)pts+=50;if(consec>=30)pts+=200;let daysSince=Math.max(1,Math.floor((new Date()-startDate)/(86400000))+1),pace=c/daysSince,estDays=pace>0?Math.ceil((TOTAL_DAYS-c)/pace):TOTAL_DAYS,estDate=new Date();estDate.setDate(estDate.getDate()+estDays);document.getElementById("statsGrid").innerHTML=`<div class="stat-card"><div class="stat-number">${c}</div><div class="stat-label">✅ أيام مكتملة</div></div><div class="stat-card"><div class="stat-number">${remDays}</div><div class="stat-label">⏳ متبقية</div></div><div class="stat-card"><div class="stat-number">${memAyahs}</div><div class="stat-label">📖 آيات محفوظة</div></div><div class="stat-card"><div class="stat-number">${remAyahs}</div><div class="stat-label">📜 متبقية</div></div><div class="stat-card"><div class="stat-number">${pts}</div><div class="stat-label">🏆 نقاط</div></div><div class="stat-card"><div class="stat-number">${consec}</div><div class="stat-label">🔥 متتالية</div></div><div class="stat-card"><div class="stat-number">${formatYears(TOTAL_DAYS)}</div><div class="stat-label">⏱️ إجمالي الخطة</div></div><div class="stat-card"><div class="stat-number">✨</div><div class="stat-label">توقع: ${estDate.toLocaleDateString('ar-EG')}</div></div>`;let percent=(c/TOTAL_DAYS*100).toFixed(1);document.getElementById("progressFill").style.width=percent+"%";document.getElementById("progressFill").innerHTML=percent+"%";}
+    function renderIcons(){let g=document.getElementById("iconsGrid");g.innerHTML="";for(let d=1;d<=TOTAL_DAYS;d++){let card=document.createElement("div");card.className="day-card";if(d===currentDay)card.classList.add("current");if(isCompleted(d))card.classList.add("completed");card.innerHTML=`<div>${d}</div><div>${isCompleted(d)?'✅':(progress[d]?.past||progress[d]?.confirm||progress[d]?.current?'⚡':'⚪')}</div>`;card.onclick=()=>{currentDay=d;saveAll();renderAll();};g.appendChild(card);}let curr=g.children[currentDay-1];if(curr)curr.scrollIntoView({behavior:"smooth",block:"center"});}
+    let calendarDate=new Date();
+    function renderCalendar(){let y=calendarDate.getFullYear(),m=calendarDate.getMonth();let first=new Date(y,m,1),startDay=first.getDay(),daysInMonth=new Date(y,m+1,0).getDate();let monthNames=["يناير","فبراير","مارس","أبريل","مايو","يونيو","يوليو","أغسطس","سبتمبر","أكتوبر","نوفمبر","ديسمبر"];document.getElementById("monthYear").innerHTML=`${monthNames[m]} ${y}`;let html="";["أحد","إثنين","ثلاثاء","أربعاء","خميس","جمعة","سبت"].forEach(w=>html+=`<div style="font-size:0.7rem;">${w}</div>`);for(let i=0;i<startDay;i++)html+=`<div></div>`;for(let d=1;d<=daysInMonth;d++){let date=new Date(y,m,d);let diff=Math.floor((date-startDate)/86400000);let planDay=diff+1;let cls="cal-day";if(planDay>=1&&planDay<=TOTAL_DAYS){if(isCompleted(planDay))cls+=" completed";if(planDay===currentDay)cls+=" today";html+=`<div class="${cls}" data-date="${date.toISOString().slice(0,10)}">${d}</div>`;}else{html+=`<div class="cal-day" data-date="${date.toISOString().slice(0,10)}">${d}</div>`;}}document.getElementById("calendarGrid").innerHTML=html;document.querySelectorAll(".cal-day[data-date]").forEach(el=>{el.onclick=()=>{let sel=new Date(el.getAttribute("data-date"));if(confirm(`تعيين ${sel.toLocaleDateString('ar-EG')} كأول يوم؟`))setNewStartDate(sel);};});}
+    async function openModal(day){let sections=[{key:"past",name:"🗂️ حفظ الماضي",ayahs:getPast(day)},{key:"confirm",name:"⚓ حفظ التأكيد",ayahs:getConfirm(day)},{key:"current",name:"🆕 اللوح الحالي",ayahs:getCurrent(day)}];let body=document.getElementById("modalBody");body.innerHTML="";for(let s of sections){let range=s.ayahs.length?formatRange(s.ayahs[0],s.ayahs[s.ayahs.length-1]):"لا شيء";let comp=progress[day][s.key];let div=document.createElement("div");div.className="section-item";div.innerHTML=`<div class="section-header"><div><strong>${s.name}</strong><div style="font-size:0.7rem;">${range} (${s.ayahs.length} آية)</div></div><div><button class="btn-complete ${comp?'completed':''}" data-sec="${s.key}">${comp?'✅ تم':'🔘 تم'}</button>${comp?`<button class="btn-undo" data-sec="${s.key}">↩️ تراجع</button>`:''}</div></div><div id="ayahs-${s.key}" style="margin-top:0.5rem;"></div>`;body.appendChild(div);let ayahsDiv=div.querySelector(`#ayahs-${s.key}`);if(s.ayahs.length){for(let g of s.ayahs.slice(0,3)){let text=await fetchAyah(g);let btn=document.createElement("button");btn.textContent="🔊 استماع";btn.className="listen-btn";btn.onclick=()=>{new Audio(`https://cdn.islamic.network/quran/audio/64/ar.alafasy/${g}.mp3`).play().catch(e=>alert("خطأ صوت"));};let p=document.createElement("div");p.style.margin="0.3rem 0";p.innerHTML=`<div style="font-size:0.9rem;">${text}</div>`;p.appendChild(btn);ayahsDiv.appendChild(p);}if(s.ayahs.length>3)ayahsDiv.innerHTML+=`<div>+${s.ayahs.length-3} آيات</div>`;}else ayahsDiv.innerHTML="<div>لا توجد آيات</div>";}document.querySelectorAll(".btn-complete").forEach(btn=>{btn.onclick=()=>{let sec=btn.dataset.sec;if(!progress[day][sec]){progress[day][sec]=true;saveAll();openModal(day);renderAll();}};});document.querySelectorAll(".btn-undo").forEach(btn=>{btn.onclick=()=>{let sec=btn.dataset.sec;if(progress[day][sec]){progress[day][sec]=false;saveAll();openModal(day);renderAll();}};});document.getElementById("modalTitle").innerHTML=`اليوم ${day}`;document.getElementById("dayModal").style.display="flex";}
+    function closeModal(){document.getElementById("dayModal").style.display="none";}
+    async function finishDay(){let day=currentDay;if(progress[day].past&&progress[day].confirm&&progress[day].current){if(day<TOTAL_DAYS){currentDay++;saveAll();renderAll();closeModal();alert(`🎉 تم إتمام اليوم ${day}!`);}else alert("🎉 أكملت الخطة!");}else alert("⚠️ أكمل الأقسام الثلاثة أولاً.");}
+    async function randomQuiz(){let completedDays=[];for(let i=1;i<=TOTAL_DAYS;i++)if(isCompleted(i))completedDays.push(i);if(!completedDays.length){alert("لا توجد أيام مكتملة");return;}let randDay=completedDays[Math.floor(Math.random()*completedDays.length)];let ayahs=getCurrent(randDay);if(!ayahs.length)return;let randAyah=ayahs[Math.floor(Math.random()*ayahs.length)];let text=await fetchAyah(randAyah);let{surah,ayah:local}=getSurahAyah(randAyah);if(confirm(`🕌 اختبر حفظك:\n\n${text}\n\nاضغط موافق للإجابة`))alert(`الإجابة: سورة ${surahNames[surah-1]} (${local}) - الآية ${randAyah}`);}
+    function exportData(){let data={progress,currentDay,DAILY,startDate:startDate.toISOString()};let blob=new Blob([JSON.stringify(data)],{type:"application/json"});let a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="hifz_backup.json";a.click();URL.revokeObjectURL(blob);}
+    function importData(file){let reader=new FileReader();reader.onload=e=>{try{let data=JSON.parse(e.target.result);if(data.progress&&data.currentDay&&data.DAILY){progress=data.progress;currentDay=data.currentDay;DAILY=data.DAILY;if(data.startDate)startDate=new Date(data.startDate);TOTAL_DAYS=Math.ceil(TOTAL_AYAHS/DAILY);document.getElementById("dailyAyahs").value=DAILY;saveAll();renderAll();alert("تم الاستيراد");}else throw new Error();}catch(err){alert("ملف غير صالح");}};reader.readAsText(file);}
+    let darkMode=false;
+    function toggleDark(){darkMode=!darkMode;if(darkMode)document.body.classList.remove("light");else document.body.classList.add("light");localStorage.setItem("darkMode",darkMode);}
+    function nextDay(){if(currentDay>=TOTAL_DAYS){alert("آخر يوم");return;}if(isCompleted(currentDay)){currentDay++;saveAll();renderAll();return;}let nextUncomp=currentDay+1;while(nextUncomp<=TOTAL_DAYS&&isCompleted(nextUncomp))nextUncomp++;let count=nextUncomp-currentDay;if(confirm(`⚠️ اليوم ${currentDay} غير مكتمل. تريد تعليم الأيام ${currentDay}-${nextUncomp-1} (${count} يوم) كمكتملة والانتقال؟`)){for(let d=currentDay;d<nextUncomp;d++){progress[d].past=true;progress[d].confirm=true;progress[d].current=true;}currentDay=nextUncomp;saveAll();renderAll();}}
+    function prevDay(){if(currentDay>1){currentDay--;saveAll();renderAll();}else alert("أول الأيام");}
+    function goToday(){let t=currentDay;for(let i=1;i<=TOTAL_DAYS;i++)if(!isCompleted(i)){t=i;break;}currentDay=t;saveAll();renderAll();}
+    function changeDaily(){let newVal=parseInt(document.getElementById("dailyAyahs").value);if(isNaN(newVal)||newVal<1)newVal=1;if(newVal===DAILY)return;if(confirm(`⚠️ تغيير عدد الآيات إلى ${newVal} سيعيد ضبط الخطة.\nسيتم الحفاظ على تاريخ البدء (${startDate.toLocaleDateString('ar-EG')}).\nهل أنت متأكد؟`)){DAILY=newVal;fullReset(true);}else{document.getElementById("dailyAyahs").value=DAILY;}}
+    function renderAll(){renderIcons();renderCalendar();updateStats();document.getElementById("currentDayLabel").innerHTML=`اليوم ${currentDay}`;}
+    document.getElementById("prevDay").onclick=prevDay;document.getElementById("nextDay").onclick=nextDay;document.getElementById("todayBtn").onclick=goToday;document.getElementById("prevMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()-1);renderCalendar();};document.getElementById("nextMonth").onclick=()=>{calendarDate.setMonth(calendarDate.getMonth()+1);renderCalendar();};document.getElementById("darkToggle").onclick=toggleDark;document.getElementById("exportBtn").onclick=exportData;document.getElementById("importBtn").onclick=()=>{let inp=document.createElement("input");inp.type="file";inp.onchange=e=>importData(e.target.files[0]);inp.click();};document.getElementById("quizBtn").onclick=randomQuiz;document.getElementById("finishDayBtn").onclick=finishDay;document.querySelector(".closeModal").onclick=closeModal;window.onclick=e=>{if(e.target===document.getElementById("dayModal"))closeModal();};document.getElementById("dailyAyahs").onchange=changeDaily;
+    loadAll();
+    setInterval(()=>{let card=document.querySelector(".day-card.current");if(card&&!card._listener){card._listener=true;card.onclick=()=>openModal(currentDay);}},100);
+    setTimeout(()=>{let c=document.querySelector(".day-card.current");if(c)c.onclick=()=>openModal(currentDay);},200);
+</script>
+</body>
+</html>
